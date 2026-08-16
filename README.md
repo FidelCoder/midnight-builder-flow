@@ -1,6 +1,6 @@
 # Midnight Builder Flow
 
-This repository is the long-lived workspace for my Midnight builder challenges. The current milestone is **New Moon, Level 1**: a Compact contract with a private witness, generated zero-knowledge assets, simulator tests, and a deployment workflow for local devnet and Midnight Preview.
+This repository is the long-lived workspace for my Midnight builder challenges. The current milestone is **New Moon, Level 1**: a Compact contract with a private witness, generated zero-knowledge assets, simulator tests, and a deployment workflow for local devnet and Midnight Preprod.
 
 ## Level 1: Private Eligibility
 
@@ -64,7 +64,7 @@ npm test
 npm run build
 ```
 
-`npm test` runs 12 tests covering the initial ledger, eligible and ineligible results, private-state retention, repeated checks, invalid thresholds, and private-age configuration. `npm run build` type-checks the deployment, CLI, tests, and end-to-end script without emitting JavaScript.
+`npm test` runs 13 tests covering the initial ledger, eligible and ineligible results, private-state retention, repeated checks, invalid thresholds, private-age configuration, and wallet-sync progress reporting. `npm run build` type-checks the deployment, CLI, tests, and end-to-end script without emitting JavaScript.
 
 The compiler generates and commits the contract interface, ZK IR, and proving/verifying keys under `contracts/managed/private-eligibility/`, as required by the challenge.
 
@@ -84,9 +84,9 @@ Verified local contract address:
 b9cb09ddf05e0d638bc478539f45ca5e4a23d442afa04bb3335943b5e8a2572f
 ```
 
-### Preview deployment
+### Preprod deployment
 
-For a public Preview deployment, enter the private inputs without placing them in the command or shell history:
+For a public Preprod deployment, enter the private inputs without placing them in the command or shell history:
 
 ```bash
 read -rsp "Private-state password: " PRIVATE_STATE_PASSWORD
@@ -95,14 +95,16 @@ export PRIVATE_STATE_PASSWORD
 read -rsp "Private age for this demo: " PRIVATE_AGE
 printf '\n'
 export PRIVATE_AGE
-npm run setup -- --network preview
+npm run setup -- --network preprod
 ```
 
-The first run creates a Preview wallet and prints its public faucet address. Fund that address with Preview tNIGHT at the faucet URL shown by the command; setup resumes automatically and deploys once the funds arrive.
+The first run creates a Preprod wallet and prints its public faucet address. Fund that address with Preprod tNIGHT at the faucet URL shown by the command; setup resumes automatically and deploys once the funds arrive. Public-wallet sync checkpoints are stored locally so a long first scan can resume after an interruption.
 
 | Network | Contract address | Deployed |
 | --- | --- | --- |
-| Preview | Pending faucet funding | Pending |
+| Preprod | `39cd608165f4f4391359766f3f2ad8bdddf00565d4be662c281aa9146ca01928` | 2026-08-16 |
+
+After deployment, `npm run test:e2e` reconnected through the Preprod indexer and read the initial public state with `completedChecks: 0`.
 
 ## Evidence
 
@@ -110,9 +112,9 @@ The first run creates a Preview wallet and prints its public faucet address. Fun
 
 ![Compact compiler 0.31.1 successfully compiles verifyMinimumAge and generates the managed circuit assets](evidence/new-moon-level-1/compact-compile.png)
 
-### Preview contract deployment
+### Preprod contract deployment
 
-The deployment screenshot will be added here as soon as the Preview faucet funds the synchronized test wallet.
+![Private Eligibility deployed successfully to Midnight Preprod](evidence/new-moon-level-1/preprod-deployment.png)
 
 ## Repository layout
 
@@ -137,4 +139,4 @@ Future moon phases will extend this repository rather than replace the project. 
 - `PRIVATE_STATE_PASSWORD` must be at least 16 characters for non-local use.
 - This prototype trusts the user-provided age. A production eligibility proof needs an issuer-signed credential.
 - Repeated checks with different thresholds can narrow the possible age. A production policy should restrict queries or prove against a fixed rule.
-- Preview tNIGHT has no monetary value. Do not reuse this test wallet for real funds.
+- Preprod tNIGHT has no monetary value. Do not reuse this test wallet for real funds.
