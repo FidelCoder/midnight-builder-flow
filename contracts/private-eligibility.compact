@@ -1,0 +1,25 @@
+pragma language_version 0.23;
+
+import CompactStandardLibrary;
+
+witness privateAge(): Uint<16>;
+
+export ledger completedChecks: Counter;
+export ledger lastMinimumAge: Uint<16>;
+export ledger lastResult: Boolean;
+
+constructor() {
+  completedChecks.increment(0);
+  lastMinimumAge = 0;
+  lastResult = false;
+}
+
+export circuit verifyMinimumAge(minimumAge: Uint<16>): [] {
+  assert(minimumAge > 0, "Minimum age must be greater than zero");
+
+  const result = privateAge() >= minimumAge;
+
+  lastMinimumAge = disclose(minimumAge);
+  lastResult = disclose(result);
+  completedChecks.increment(1);
+}

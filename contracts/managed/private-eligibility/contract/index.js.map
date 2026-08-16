@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "../../../../",
+  "sources": ["contracts/private-eligibility.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAUA;;;;;;;;;;;;;MAMA,AAAA,gBAQC;;;;;cAR+B,YAAoB;;;;;;;;;;;;;;;;;;yCAApB,YAAoB;;;;;;;;;kDAApB,YAAoB;;;OAQnD;;;;;;GAVA;EAJD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;IAJA;;;;;;;;;yEAAuC;IACvC;;;;;;;;;yEAAuC;IACvC;;;;;;;;;yEAAkC;UAGhC,KAAe;IAAf;;;;;;;;;;6FAAA,KAAe;;;;wEAAA;UACf,KAAc;IAAd;;;;;;;2HAAA,KAAc;;yEAAA;IACd;;;;;;;;;yEAAU;;;;;;;GACX;EAVD,AAAA,aAA+B;;0DAA/B,UAA+B;;;;;;;;;;;;;;GAAA;EAY/B,AAAA,mBAQC,4BAR+B,YAAoB;4BAC3C,YAAU;;QAEF,GAA0B;UAAnC,QAAmC;sBAA1B,GAA0B,IAAV,YAAU;IAEzC;;;;;;;2HAA0B,YAAU;;yEAAtB;IACd;;;;;;;2HAAsB,QAAM;;yEAAlB;UACV,KAAe;IAAf;;;;;;;;;;6FAAA,KAAe;;;;wEAAA;;GAChB;;;;;;;;;;;;;;;;IAlBD;qCAAA;;;;;;;;;;;0GAAuC;KAAA;IACvC;qCAAA;;;;;;;;;;;0GAAuC;KAAA;IACvC;qCAAA;;;;;;;;;;;0GAAkC;KAAA;;;;;;;;;;"
+}
