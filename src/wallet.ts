@@ -65,6 +65,8 @@ export interface WalletContext {
   restored: { shielded: boolean; unshielded: boolean; dust: boolean };
 }
 
+export type SyncedWalletState = Awaited<ReturnType<WalletContext['wallet']['waitForSyncedState']>>;
+
 export interface CreateWalletOptions {
   network: NetworkId;
   networkConfig: NetworkConfig;
@@ -192,4 +194,84 @@ export async function persistWalletState(
   }
 
   saveWalletState(network, next, { cwd });
+}
+
+interface SyncProgress {
+  appliedIndex?: bigint;
+  highestRelevantWalletIndex?: bigint;
+  highestIndex?: bigint;
+  appliedId?: bigint;
+  highestTransactionId?: bigint;
+  isConnected?: boolean;
+}
+
+interface WalletSyncState {
+  shielded: { progress: SyncProgress };
+  unshielded: { progress: SyncProgress };
+  dust: { progress: SyncProgress };
+}
+
+function formatChildProgress(progress: SyncProgress): string {
+  const applied = progress.appliedIndex ?? progress.appliedId;
+  const highest = progress.highestRelevantWalletIndex ?? progress.highestTransactionId ?? progress.highestIndex;
+  const range = applied === undefined || highest === undefined
+    ? 'waiting'
+    : `${applied.toLocaleString()}/${highest.toLocaleString()}`;
+  return progress.isConnected === false ? `${range} disconnected` : range;
+}
+
+export function formatWalletSyncProgress(state: WalletSyncState): string {
+  return [
+    `shielded ${formatChildProgress(state.shielded.progress)}`,
+    `unshielded ${formatChildProgress(state.unshielded.progress)}`,
+    `dust ${formatChildProgress(state.dust.progress)}`,
+  ].join(' | ');
+}
+
+export interface WaitForWalletSyncOptions {
+  network: NetworkId;
+  walletContext: WalletContext;
+  cwd?: string;
+  progressIntervalMs?: number;
+  checkpointIntervalMs?: number;
+}
+
+/**
+ * Wait for every child wallet to synchronize while exposing useful progress
+ * and saving resumable checkpoints. Public networks can require a long first
+ * scan, so an interrupted command should not have to restart from genesis.
+ */
+export async function waitForWalletSync({
+  network,
+  walletContext,
+  cwd,
+  progressIntervalMs = 30_000,
+  checkpointIntervalMs = 60_000,
+}: WaitForWalletSyncOptions): Promise<SyncedWalletState> {
+  const startedAt = Date.now();
+  let latestState: WalletSyncState | undefined;
+  let checkpointWork = Promise.resolve();
+
+  const stateSubscription = walletContext.wallet.state().subscribe((state) => {
+    latestState = state;
+  });
+  const progressTimer = setInterval(() => {
+    const elapsedSeconds = Math.round((Date.now() - startedAt) / 1000);
+    const progress = latestState === undefined
+      ? 'waiting for wallet state'
+      : formatWalletSyncProgress(latestState);
+    console.log(`  Sync ${elapsedSeconds}s | ${progress}`);
+  }, progressIntervalMs);
+  const checkpointTimer = setInterval(() => {
+    checkpointWork = checkpointWork.then(() => persistWalletState(network, walletContext, cwd));
+  }, checkpointIntervalMs);
+
+  try {
+    return await walletContext.wallet.waitForSyncedState();
+  } finally {
+    clearInterval(progressTimer);
+    clearInterval(checkpointTimer);
+    stateSubscription.unsubscribe();
+    await checkpointWork;
+  }
 }
