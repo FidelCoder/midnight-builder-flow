@@ -112,6 +112,12 @@ export async function createWallet(opts: CreateWalletOptions): Promise<WalletCon
       indexerHttpUrl: opts.networkConfig.indexer,
       indexerWsUrl: opts.networkConfig.indexerWS,
     },
+    // Public chains have a long event history. Larger batches remove the
+    // conservative per-batch delay while the wallet catches up; the SDK still
+    // bounds its incoming queue and applies every event in order.
+    ...(opts.network === 'undeployed'
+      ? {}
+      : { batchUpdates: { size: 5_000, timeout: 25, spacing: 0 } }),
     provingServerUrl: new URL(opts.networkConfig.proofServer),
     relayURL: new URL(opts.networkConfig.node.replace(/^http/, 'ws')),
     txHistoryStorage: new NoOpTransactionHistoryStorage(),
@@ -246,7 +252,7 @@ export async function waitForWalletSync({
   walletContext,
   cwd,
   progressIntervalMs = 30_000,
-  checkpointIntervalMs = 60_000,
+  checkpointIntervalMs = 900_000,
 }: WaitForWalletSyncOptions): Promise<SyncedWalletState> {
   const startedAt = Date.now();
   let latestState: WalletSyncState | undefined;
